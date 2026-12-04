@@ -18,14 +18,16 @@ const Card = ({data}:Prop) => {
         <Image source={{uri:data.thumbnail}} style={styles.image} />
       <Text style={styles.title}>{data.title}</Text>
       <Text style={styles.category}>{data?.category}</Text>
-      <Text style={styles.price}>${data.price}</Text>
       <View style={styles.add}>
-        <View style={styles.rating}>
-          <Ionicons name="star" color="#daa520" />
-          <Text style={{fontSize:10}}>{data.rating}</Text>
+        <View>
+            <Text style={styles.price}>${data.price}</Text>
+            <View style={styles.rating}>
+                <Ionicons name="star" color="#daa520" />
+                <Text style={{fontSize:10}}>{data.rating}</Text>
+             </View>
         </View>
         <TouchableOpacity style={styles.circle} onPress={()=>{dispatch(addToCart(data))}}>
-            <Ionicons name="add" color="white" size={15}/>
+            <Ionicons name="add" color="white" size={25} />
         </TouchableOpacity>
       </View>
     </View>
@@ -63,13 +65,15 @@ const styles=StyleSheet.create({
     },
     add:{
         flexDirection:"row",
-        justifyContent:'space-between'
+        justifyContent:'space-between',
     },
     circle:{
         backgroundColor:"#000080",
-        height:20,
-        width:20,
+        height:30,
+        width:30,
         borderRadius:100,
+        justifyContent:'center',
+        alignItems:'center'
     }
 })
 

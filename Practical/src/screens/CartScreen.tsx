@@ -5,6 +5,7 @@ import { AppDispatch, RootState } from '../store/store'
 import CartCard from '../components/CartCard'
 import { clearCart } from '../store/CartSlice'
 
+
 const CartScreen = () => {
     const {cart}=useSelector((state:RootState)=>state.cart)
     const dispatch=useDispatch<AppDispatch>();
@@ -24,6 +25,7 @@ const CartScreen = () => {
 const styles=StyleSheet.create({
     screen:{
         flex:1,
+        backgroundColor:'#fff',
     },
     headline:{
         flexDirection:"row",
@@ -35,7 +37,7 @@ const styles=StyleSheet.create({
         fontWeight:"bold",
     },
     clear:{
-        backgroundColor:"#dcdcdc",
+        backgroundColor:"#fff",
         borderRadius:50,
     },
     cleartext:{

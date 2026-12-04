@@ -35,6 +35,18 @@ export const fetchProduct=createAsyncThunk<products[],void,{rejectValue:string}>
     }
 )
 
+export const fetchProductById=createAsyncThunk<products,number,{rejectValue:string}>(
+    '/fetch/product',async(id,{rejectWithValue})=>{
+        try{
+            const response=await api.get(`/products/${id}`);
+            return response.data;
+        }
+        catch(error){
+            return rejectWithValue("Cannot fetch");
+        }
+    }
+)
+
 const productSlice=createSlice({
     name:"product",
     initialState,
@@ -42,17 +54,34 @@ const productSlice=createSlice({
     extraReducers:builder=>{
         builder.
          addCase(fetchProduct.pending,(state)=>{
-            state.status="loading",
-            state.error=null
+            state.status="loading";
+            state.error=null;
          })
          .addCase(fetchProduct.fulfilled,(state,action)=>{
-            state.product=action.payload,
-            state.status="idle"
-            state.error=null
+            state.product=action.payload;
+            state.status="idle";
+            state.error=null;
          })
          .addCase(fetchProduct.rejected,(state,action)=>{
-            state.status="failed",
-            state.error="Cannot fetch"
+            state.status="failed";
+            state.error="Cannot fetch";
+         })
+
+         //product/id
+         .addCase(fetchProductById.pending,(state)=>{
+            state.status="loading";
+            state.error=null;
+         })
+         .addCase(fetchProductById.fulfilled,(state,action)=>{
+            state.status="idle";
+            const index=state.product.findIndex(item=>item.id===action.payload.id);
+            if(index!==-1){
+                state.product[index]=action.payload;
+            }
+         })
+         .addCase(fetchProductById.rejected,(state)=>{
+            state.status="failed";
+            state.error="Cannot fetch";
          })
     }
 })

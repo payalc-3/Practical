@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, Image, Pressable, TouchableOpacity } from 'react-native'
+import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native'
 import React from 'react'
 import Ionicons from '@react-native-vector-icons/ionicons'
 import { useDispatch, useSelector } from 'react-redux'
@@ -22,6 +22,7 @@ const CartCard = ({data}:Prop) => {
                 </TouchableOpacity>
             </View>
             <Text style={styles.price}>${data.price} each</Text>
+            
         </View>
     </View>
   )
@@ -72,6 +73,9 @@ const styles=StyleSheet.create({
         height:20,
         width:20,
         borderRadius:100,
+    },
+    chip:{
+        flexDirection:"row",
     }
 })
 

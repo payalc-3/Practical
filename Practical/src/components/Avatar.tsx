@@ -16,7 +16,7 @@ const styles=StyleSheet.create({
         alignItems:'center',
         height:50,
         width: 50,
-        borderRadius:100,
+        borderRadius:"100%",
         backgroundColor:"#00ffff",
     },
     text:{

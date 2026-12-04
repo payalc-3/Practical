@@ -28,7 +28,7 @@ const MainTabs = () => {
   return (
     <Tabs.Navigator screenOptions={{headerShown:false}}>
         <Tabs.Screen name="Shop" component={ShopScreen} options={{title:"ShopLite", tabBarIcon:ShopIcon}}/>
-        <Tabs.Screen name="Cart" component={CartScreen} options={{title:"Cart", tabBarIcon:CartIcon}}/>
+        <Tabs.Screen name="Cart" component={CartScreen} options={{title:"Cart", tabBarIcon:CartIcon, tabBarBadge:2}}/>
         <Tabs.Screen name="Profile" component={ProfileScreen} options={{title:"Profile", tabBarIcon:ProfileIcon}}/>
     </Tabs.Navigator>
   )

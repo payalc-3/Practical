@@ -18,6 +18,7 @@ const ProfileScreen = () => {
 const styles=StyleSheet.create({
     screen:{
         flex:1,
+        backgroundColor:'#fff',
     },
     heading:{
         fontSize:20,
