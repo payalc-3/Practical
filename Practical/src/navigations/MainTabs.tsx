@@ -6,9 +6,10 @@ import ShopScreen from '../screens/ShopScreen';
 import {Ionicons} from '@react-native-vector-icons/ionicons';
 import CartScreen from '../screens/CartScreen';
 import ProfileScreen from '../screens/ProfileScreen';
+import ShopStack, { ShopParamList } from './ShopStack';
 
 export type TabParmList={
-    Shop:undefined;
+    Shop:NavigatorScreenParams<ShopParamList>;
     Cart: undefined;
     Profile:undefined;
 }
@@ -27,7 +28,7 @@ const Tabs=createBottomTabNavigator<TabParmList>();
 const MainTabs = () => {
   return (
     <Tabs.Navigator screenOptions={{headerShown:false}}>
-        <Tabs.Screen name="Shop" component={ShopScreen} options={{title:"ShopLite", tabBarIcon:ShopIcon}}/>
+        <Tabs.Screen name="Shop" component={ShopStack} options={{title:"ShopLite", tabBarIcon:ShopIcon}}/>
         <Tabs.Screen name="Cart" component={CartScreen} options={{title:"Cart", tabBarIcon:CartIcon, tabBarBadge:2}}/>
         <Tabs.Screen name="Profile" component={ProfileScreen} options={{title:"Profile", tabBarIcon:ProfileIcon}}/>
     </Tabs.Navigator>

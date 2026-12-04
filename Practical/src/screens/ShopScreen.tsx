@@ -13,11 +13,12 @@ import type { StackParamList } from '../navigations/RootNavigation'
 import LottieView from 'lottie-react-native'
 import Ionicons from '@react-native-vector-icons/ionicons'
 import Screen from '../components/Screen'
+import { ShopParamList } from '../navigations/ShopStack'
 
-type Props = CompositeScreenProps<
-    BottomTabScreenProps<TabParmList, 'Shop'>,
-    NativeStackScreenProps<StackParamList>
->;
+type Props=CompositeScreenProps<
+   NativeStackScreenProps<ShopParamList,'ShopHome'>,
+   BottomTabScreenProps<TabParmList>
+>
 
 const GAP=12;
 const ShopScreen = ({navigation}: Props) => {
@@ -37,11 +38,15 @@ const ShopScreen = ({navigation}: Props) => {
             <Text style={styles.heading}>ShopLite</Text>
             <Pressable onPress={() => navigation.navigate("Wishlist")}><Like/></Pressable>
         </View>
-        {/* <View>
-            <TextInput placeholder='Search products' onChangeText={onChangeText} value='text'>
-                <Ionicons name='search' size={12} />
-            </TextInput>
-        </View> */}
+        <View style={styles.searchBox}>
+            <Ionicons name="search" size={18} style={styles.searchIcon}/>
+            <TextInput 
+             placeholder='Search products' 
+             style={styles.searchTitle} 
+             value={text}
+             onChangeText={onChangeText}
+             />
+        </View>
         {loading? <LottieView source={require('../asset/lottie/Loader.json')} autoPlay loop style={styles.loader}/> :
             <FlatList data={product} 
             keyExtractor={item=>String(item.id)}
@@ -93,6 +98,24 @@ return StyleSheet.create({
         height:150,
         alignSelf:'center',
         marginTop:100,
+    },
+    searchBox:{
+        backgroundColor:"#dcdcdc",
+        height:40,
+        borderRadius:10,
+        flexDirection:"row",
+       alignItems:"center",
+    //    marginHorizontal:10,
+    },
+    searchIcon:{
+        color:"#8a8787",
+        marginLeft:10
+    },
+    searchTitle:{
+        flex:1,
+        height:"100%",
+        paddingHorizontal:8,
+        fontSize:14,
     }
 })
 }

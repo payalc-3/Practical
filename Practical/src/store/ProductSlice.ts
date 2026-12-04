@@ -16,12 +16,16 @@ type Product={
     product:products[],
     status: 'idle' | 'loading' | 'failed';
     error: string | null;
+    searchResults:products[];
+    searchStatus:"idle" | "loading" | "failed";
 }
 
 const initialState:Product={
     product:[],
     status:'idle',
     error:null,
+    searchResults:[],
+    searchStatus:"idle",
 }
 export const fetchProduct=createAsyncThunk<products[],void,{rejectValue:string}>(
     '/fetch/products',async(_,{rejectWithValue})=>{

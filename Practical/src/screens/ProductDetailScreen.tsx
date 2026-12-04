@@ -1,15 +1,16 @@
-import { View, Text, Image, StyleSheet } from 'react-native'
-import React, { useEffect } from 'react'
-import { StackParamList } from '../navigations/RootNavigation'
+import { View, Text, Image, StyleSheet, TouchableOpacity, useWindowDimensions } from 'react-native'
+import React, { useEffect, useLayoutEffect } from 'react'
 import { NativeStackScreenProps } from '@react-navigation/native-stack'
 import Screen from '../components/Screen'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '../store/store'
 import { fetchProductById } from '../store/ProductSlice'
 import Ionicons from '@react-native-vector-icons/ionicons'
+import { ShopParamList } from '../navigations/ShopStack'
+import { addToCart } from '../store/CartSlice'
 
-type Props=NativeStackScreenProps<StackParamList,'ProductDetail'>
-const ProductDetailScreen = ({route}:Props) => {
+type Props=NativeStackScreenProps<ShopParamList,'ProductDetail'>
+const ProductDetailScreen = ({route,navigation}:Props) => {
   const{productId}=route.params;
   const dispatch=useDispatch<AppDispatch>();
   useEffect(()=>{
@@ -18,6 +19,17 @@ const ProductDetailScreen = ({route}:Props) => {
 
   const product=useSelector((state:RootState)=>state.product.product.find(p=>p.id===productId));
   const status=useSelector((state:RootState)=>state.product.status);
+
+  useLayoutEffect(()=>{
+    if(!product)return;
+    navigation.setOptions({
+      title:product.title,
+      headerTitleStyle:{fontWeight:'700'},
+    });
+  },[navigation,product]);
+  if(!product){
+    return<Screen><Text>Loading....</Text></Screen>
+  }
   console.log(product);
   return (
     <Screen>
@@ -34,6 +46,11 @@ const ProductDetailScreen = ({route}:Props) => {
       <Text style={styles.title}>{product?.title}</Text>
       <Text style={styles.title}>${product?.price}</Text>
       <Text style={styles.description}>{product?.description}</Text>
+      <TouchableOpacity onPress={()=>{
+          dispatch(addToCart(product));
+      }} style={styles.add}>
+        <Text style={styles.addText} >Add to Cart</Text>
+      </TouchableOpacity>
     </Screen>
   );
 }
@@ -71,6 +88,21 @@ const styles=StyleSheet.create({
   description:{
     marginTop:5,
     fontSize:12
+  },
+  add:{
+    backgroundColor:"#000080",
+    height:40,
+    position:"absolute",
+    bottom:10,
+    right:10,
+    left:15,
+    width:"100%",
+    borderRadius:10,
+    justifyContent:"center",
+    alignItems:"center",
+  },
+  addText:{
+    color:"white",
   }
 })
 
