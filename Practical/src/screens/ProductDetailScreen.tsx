@@ -8,6 +8,8 @@ import { fetchProductById } from '../store/ProductSlice'
 import Ionicons from '@react-native-vector-icons/ionicons'
 import { ShopParamList } from '../navigations/ShopStack'
 import { addToCart } from '../store/CartSlice'
+import ImageCarousel from '../components/ImageCarousel'
+import { addToWishlist, removeFromWishlist } from '../store/WishlistSlice'
 
 type Props=NativeStackScreenProps<ShopParamList,'ProductDetail'>
 const ProductDetailScreen = ({route,navigation}:Props) => {
@@ -20,20 +22,41 @@ const ProductDetailScreen = ({route,navigation}:Props) => {
   const product=useSelector((state:RootState)=>state.product.product.find(p=>p.id===productId));
   const status=useSelector((state:RootState)=>state.product.status);
 
+  const isWishlisted=useSelector((state:RootState)=>
+  state.wishlist.wishlist.some(item=>item.id===productId));
+
   useLayoutEffect(()=>{
     if(!product)return;
     navigation.setOptions({
       title:product.title,
       headerTitleStyle:{fontWeight:'700'},
+      headerRight:()=>(
+        <TouchableOpacity 
+        onPress={()=>{
+          if(isWishlisted){
+            dispatch(removeFromWishlist(product));
+          } else{
+            dispatch(addToWishlist(product));
+          }
+        }}
+        hitSlop={{top:10,bottom:10,left:10,right:10}}
+        >
+          <Ionicons 
+          name={isWishlisted?'heart':'heart-outline'}
+          size={24}
+          color={isWishlisted?"red":"black"}
+          />
+        </TouchableOpacity>
+      )
     });
-  },[navigation,product]);
+  },[navigation,product,isWishlisted,dispatch]);
   if(!product){
     return<Screen><Text>Loading....</Text></Screen>
   }
   console.log(product);
   return (
     <Screen>
-      <Image source={{ uri: product?.thumbnail }} style={styles.image} />
+      <ImageCarousel images={product?.images ?? []} />
       <View style={styles.row}>
         <View style={styles.textView}>
           <Text style={styles.text}>beauty</Text>

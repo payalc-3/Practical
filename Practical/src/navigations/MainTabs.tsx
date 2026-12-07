@@ -7,6 +7,8 @@ import {Ionicons} from '@react-native-vector-icons/ionicons';
 import CartScreen from '../screens/CartScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import ShopStack, { ShopParamList } from './ShopStack';
+import { selectedCartCount } from '../store/CartSlice';
+import { useSelector } from 'react-redux';
 
 export type TabParmList={
     Shop:NavigatorScreenParams<ShopParamList>;
@@ -20,16 +22,17 @@ type tabIconProps={
     size:number,
 }
 
-const ShopIcon=({color,size,focused}:tabIconProps)=>{return(<Ionicons name="home-outline" size={24} color="black" />)}
-const CartIcon=({color,size,focused}:tabIconProps)=><Ionicons name="cart-outline" size={24} color="black"  />
-const ProfileIcon=({color,size,focused}:tabIconProps)=><Ionicons name="person-outline" size={24} color="black" />
+const ShopIcon=({color,size,focused}:tabIconProps)=>{return(<Ionicons name="home-outline" size={size} color={color}/>)}
+const CartIcon=({color,size,focused}:tabIconProps)=><Ionicons name="cart-outline" size={size} color={color} />
+const ProfileIcon=({color,size,focused}:tabIconProps)=><Ionicons name="person-outline" size={size} color={color}  />
 
 const Tabs=createBottomTabNavigator<TabParmList>();
 const MainTabs = () => {
+  const cartCount=useSelector(selectedCartCount);
   return (
-    <Tabs.Navigator screenOptions={{headerShown:false}}>
-        <Tabs.Screen name="Shop" component={ShopStack} options={{title:"ShopLite", tabBarIcon:ShopIcon}}/>
-        <Tabs.Screen name="Cart" component={CartScreen} options={{title:"Cart", tabBarIcon:CartIcon, tabBarBadge:2}}/>
+    <Tabs.Navigator screenOptions={{headerShown:false, tabBarActiveTintColor:"#0000cd"}}>
+        <Tabs.Screen name="Shop" component={ShopStack} options={{title:"ShopLite", tabBarIcon:ShopIcon,}}/>
+        <Tabs.Screen name="Cart" component={CartScreen} options={{title:"Cart", tabBarIcon:CartIcon, tabBarBadge:cartCount>0 ? cartCount :undefined}}/>
         <Tabs.Screen name="Profile" component={ProfileScreen} options={{title:"Profile", tabBarIcon:ProfileIcon}}/>
     </Tabs.Navigator>
   )

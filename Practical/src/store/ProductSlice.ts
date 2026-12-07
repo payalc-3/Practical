@@ -9,7 +9,7 @@ export type products={
     category:string,
     price:number,
     rating:number,
-    image:string[],
+    images:string[],
     thumbnail:string,
 }
 type Product={

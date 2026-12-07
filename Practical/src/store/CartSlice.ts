@@ -1,6 +1,7 @@
 import { PayloadAction } from "@reduxjs/toolkit";
 import { createSlice } from "@reduxjs/toolkit";
 import { useEffect, useMemo } from "react";
+import { RootState } from "./store";
 
 export type cart={
     id:number,
@@ -9,11 +10,12 @@ export type cart={
     category:string,
     price:number,
     rating:number,
-    image:string[],
+    images:string[],
     thumbnail:string,
 }
+export type CartItem=cart & { quantity:number};
 type CartState={
-    cart:cart[],
+    cart:CartItem[],
     status: 'idle' | 'loading' | 'failed';
     error: string | null;
 }
@@ -29,12 +31,22 @@ const cartSlice=createSlice({
     initialState,
     reducers:{
         addToCart:(state,action: PayloadAction<cart>)=>{
-            state.cart.push(action.payload);
+            const existing=state.cart.find(i=>i.id===action.payload.id);
+            if(existing) existing.quantity+=1;
+            else state.cart.push({...action.payload,quantity:1});
         },
-        removeFromCart:(state,action:PayloadAction<cart>)=>{
-            const {id} = action.payload;
-            const updatedList =   state.cart.filter(item => item.id !==id);
-        state.cart = updatedList;
+        increment:(state,action:PayloadAction<number>)=>{
+            const item=state.cart.find(i=>i.id===action.payload);
+            if(item)item.quantity+=1;
+        },
+        decrement:(state,action:PayloadAction<number>)=>{
+            const item=state.cart.find(i=>i.id===action.payload);
+            if(!item) return;
+            if(item.quantity>1)item.quantity-=1;
+            else state.cart=state.cart.filter(i=>i.id!==action.payload);
+        },
+        removeFromCart:(state,action:PayloadAction<number>)=>{
+        state.cart = state.cart.filter(i => i.id !==action.payload);
         },
         clearCart:(state)=>{
             state.cart=[]
@@ -42,5 +54,9 @@ const cartSlice=createSlice({
     }
 })
 
-export const {addToCart, removeFromCart,clearCart}=cartSlice.actions
+export const selectedCartCount=(s:RootState)=>
+    s.cart.cart.reduce((sum,i)=>sum+i.quantity,0);
+export const selectedCartTotal=(s:RootState)=>
+    s.cart.cart.reduce((sum,i)=>sum+i.price*i.quantity,0);
+export const {addToCart, removeFromCart,clearCart,increment,decrement}=cartSlice.actions
 export default cartSlice.reducer
