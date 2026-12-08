@@ -4,16 +4,16 @@ import Like from '../components/Like'
 import Card from '../components/Card'
 import { useDispatch, useSelector } from 'react-redux'
 import { AppDispatch, RootState } from '../store/store'
-import { fetchProduct } from '../store/ProductSlice'
+import { clearSearch, fetchCategories, fetchProduct, searchProducts, setCategory } from '../store/ProductSlice'
 import type { CompositeScreenProps } from '@react-navigation/native'
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs'
 import type { NativeStackScreenProps } from '@react-navigation/native-stack'
 import type { TabParmList } from '../navigations/MainTabs'
-import type { StackParamList } from '../navigations/RootNavigation'
 import LottieView from 'lottie-react-native'
 import Ionicons from '@react-native-vector-icons/ionicons'
 import Screen from '../components/Screen'
 import { ShopParamList } from '../navigations/ShopStack'
+import CategoryChips from '../components/CategoryChips'
 
 type Props=CompositeScreenProps<
    NativeStackScreenProps<ShopParamList,'ShopHome'>,
@@ -25,12 +25,37 @@ const ShopScreen = ({navigation}: Props) => {
     const styles = getDynamicStyles()
     const [text,onChangeText]=useState("");
     const dispatch=useDispatch<AppDispatch>();
-    const {product, status}=useSelector((state:RootState)=>state.product)
-    const loading = status === 'loading';
+    const {product, status,searchResults,searchStatus,categories,selectedCategory}=useSelector((state:RootState)=>state.product)
+
     console.log(product);
     useEffect(() => {
-        dispatch(fetchProduct());
+        dispatch(fetchCategories());
+        dispatch(fetchProduct("all"));
     }, [dispatch]);
+
+    useEffect(()=>{
+        const query=text.trim();
+
+        if(!query){
+            dispatch(clearSearch());
+            return;
+        }
+        const timer=setTimeout(()=>{
+            dispatch(searchProducts(query));
+        },400);
+        return ()=>clearTimeout(timer);
+    },[text,dispatch]);
+
+    const onSelectCategory=(category:string)=>{
+        if(category===selectedCategory)return;
+        onChangeText("");
+        dispatch(setCategory(category));
+        dispatch(fetchProduct(category));
+    }
+
+    const isSearching=text.trim().length>0;
+    const listData=isSearching? searchResults:product;
+    const loading=isSearching?searchStatus==="loading":status==="loading";
 
   return (
     <Screen>
@@ -47,9 +72,26 @@ const ShopScreen = ({navigation}: Props) => {
              onChangeText={onChangeText}
              />
         </View>
+
+        <CategoryChips 
+        categories={categories}
+        selected={selectedCategory}
+        onSelect={onSelectCategory}
+        />
+
         {loading? <LottieView source={require('../asset/lottie/Loader.json')} autoPlay loop style={styles.loader}/> :
-            <FlatList data={product} 
+            <FlatList 
+            data={listData} 
             keyExtractor={item=>String(item.id)}
+            keyboardShouldPersistTaps='handled'
+            keyboardDismissMode='on-drag'
+            ListEmptyComponent={
+                isSearching ? (
+                    <Text style={styles.search}>
+                        {searchStatus==="failed"?"Something went wrong" : `No results for "${text.trim()}"`}
+                    </Text>
+                ) : undefined
+            }
             renderItem={({item})=>{
                 return(
                     <TouchableOpacity onPress={()=>navigation.navigate("ProductDetail",{productId:item.id})} style={styles.card}> 
@@ -116,6 +158,11 @@ return StyleSheet.create({
         height:"100%",
         paddingHorizontal:8,
         fontSize:14,
+    },
+    search:{
+        textAlign:"center",
+        marginTop:40,
+        color:"#888",
     }
 })
 }

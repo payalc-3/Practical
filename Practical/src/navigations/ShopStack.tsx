@@ -15,7 +15,7 @@ const ShopStack = () => {
   return (
     <Stack.Navigator>
         <Stack.Screen name="ShopHome" component={ShopScreen} options={{headerShown:false}} />
-        <Stack.Screen name="ProductDetail" component={ProductDetailScreen} options={{title:"",headerBackTitle:'Back'}}/>
+        <Stack.Screen name="ProductDetail" component={ProductDetailScreen} options={{title:"",headerBackTitle:'Back', headerShadowVisible:false}}/>
         <Stack.Screen name="Wishlist" component={WishListScreen} />
     </Stack.Navigator>
   )

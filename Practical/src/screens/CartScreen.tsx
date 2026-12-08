@@ -17,7 +17,7 @@ const CartScreen = () => {
         <Text style={styles.heading}>Cart</Text>
         {cart.length>0 && (
         <TouchableOpacity onPress={()=>{dispatch(clearCart())}}>
-            <Text style={styles.cleartext}>clear cart</Text>
+            <Text style={styles.cleartext}>Clear cart</Text>
         </TouchableOpacity>
         )}
       </View>

@@ -1,27 +1,27 @@
 import { View, Text, StyleSheet } from 'react-native'
 import React from 'react'
 
-const Avatar = () => {
+type Props={
+  initials:string,
+  size?:number,
+}
+const Avatar = ({initials,size=64}:Props) => {
   return (
-    <View style={styles.circle}>
-      <Text style={styles.text}>PC</Text>
+    <View style={[styles.circle,{width:size,height:size,borderRadius:size/2}]}>
+      <Text style={[styles.text,{fontSize:size*0.34}]}>{initials.toUpperCase()}</Text>
     </View>
   )
 }
 
 const styles=StyleSheet.create({
     circle:{
-        flex:1,
         justifyContent:"center",
         alignItems:'center',
-        height:50,
-        width: 50,
-        borderRadius:"100%",
-        backgroundColor:"#00ffff",
+        backgroundColor:"#e3e6fb",
     },
     text:{
-        color:"#0000ff",
-        fontWeight:"bold",
+        color:"#2f3bd6",
+        fontWeight:"700",
     }
 })
 

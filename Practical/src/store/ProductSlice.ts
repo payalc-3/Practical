@@ -1,4 +1,4 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { api } from "../api/client";
 
 
@@ -18,6 +18,12 @@ type Product={
     error: string | null;
     searchResults:products[];
     searchStatus:"idle" | "loading" | "failed";
+    lastSearchId: string | null;
+    categories:string[];
+    selectedCategory:string;
+    lastProductId:string|null;
+    selectedProduct:products|null;
+    detailStatus:"idle" | "loading" | "failed";
 }
 
 const initialState:Product={
@@ -26,15 +32,36 @@ const initialState:Product={
     error:null,
     searchResults:[],
     searchStatus:"idle",
+    lastSearchId:null,
+    categories:[],
+    selectedCategory:"all",
+    lastProductId:null,
+    selectedProduct:null,
+    detailStatus:"idle",
 }
-export const fetchProduct=createAsyncThunk<products[],void,{rejectValue:string}>(
-    '/fetch/products',async(_,{rejectWithValue})=>{
+export const fetchProduct=createAsyncThunk<products[],string,{rejectValue:string}>(
+    '/fetch/products',async(category,{rejectWithValue})=>{
         try{
-            const response=await api.get("/products?limit=20&skip=0");
+            const url=category==="all"?"/products":`/products/category/${category}`;
+            const response=await api.get(url,{
+                params:{limit:20,skip:0},
+            });
             return response.data.products;
         }
         catch(error){
             return rejectWithValue("Cannot fetch");
+        }
+    }
+)
+
+export const fetchCategories=createAsyncThunk<string[],void,{rejectValue:string}>(
+    '/fetch/categories',async(_,{rejectWithValue})=>{
+        try{
+            const response=await api.get("/products/category-list");
+            return response.data;
+        }
+        catch(error){
+            return rejectWithValue("Cannot fetch categories");
         }
     }
 )
@@ -51,43 +78,84 @@ export const fetchProductById=createAsyncThunk<products,number,{rejectValue:stri
     }
 )
 
+export const searchProducts=createAsyncThunk<products[],string,{rejectValue:string}>(
+    '/search/products',
+    async (query, {rejectWithValue})=>{
+        try{
+            const response= await api.get('products/search',{
+                params:{q:query},
+            });
+            return response.data.products;
+        }
+        catch(error){
+            return rejectWithValue("Cannot search");
+        }
+    }
+)
+
 const productSlice=createSlice({
     name:"product",
     initialState,
-    reducers:{},
+    reducers:{
+        clearSearch:(state)=>{
+            state.searchResults=[];
+            state.searchStatus="idle";
+            state.lastSearchId=null;
+        },
+        setCategory:(state,action:PayloadAction<string>)=>{
+            state.selectedCategory=action.payload;
+        }
+    },
     extraReducers:builder=>{
         builder.
-         addCase(fetchProduct.pending,(state)=>{
+         addCase(fetchProduct.pending,(state,action)=>{
             state.status="loading";
             state.error=null;
+            state.lastProductId=action.meta.requestId;
          })
          .addCase(fetchProduct.fulfilled,(state,action)=>{
+            if(action.meta.requestId!==state.lastProductId)return;
             state.product=action.payload;
             state.status="idle";
-            state.error=null;
          })
          .addCase(fetchProduct.rejected,(state,action)=>{
+            if(action.meta.requestId!==state.lastProductId)return;
             state.status="failed";
             state.error="Cannot fetch";
          })
 
          //product/id
          .addCase(fetchProductById.pending,(state)=>{
-            state.status="loading";
-            state.error=null;
+            state.detailStatus="loading";
          })
          .addCase(fetchProductById.fulfilled,(state,action)=>{
-            state.status="idle";
-            const index=state.product.findIndex(item=>item.id===action.payload.id);
-            if(index!==-1){
-                state.product[index]=action.payload;
-            }
+            state.detailStatus="idle";
+            state.selectedProduct=action.payload;
          })
          .addCase(fetchProductById.rejected,(state)=>{
-            state.status="failed";
-            state.error="Cannot fetch";
+            state.detailStatus="failed";
+         })
+
+         .addCase(searchProducts.pending,(state,action)=>{
+            state.searchStatus="loading";
+            state.lastSearchId=action.meta.requestId;
+         })
+         .addCase(searchProducts.fulfilled,(state,action)=>{
+            if(action.meta.requestId!==state.lastSearchId)return;
+            state.searchStatus="idle";
+            state.searchResults=action.payload;
+         })
+         .addCase(searchProducts.rejected,(state,action)=>{
+            if(action.meta.requestId!==state.lastSearchId)return;
+            state.searchStatus="failed";
+         })
+
+         .addCase(fetchCategories.fulfilled,(state,action)=>{
+            state.categories=action.payload;
          })
     }
 })
 
+
+export const {clearSearch,setCategory}=productSlice.actions;
 export default productSlice.reducer;
